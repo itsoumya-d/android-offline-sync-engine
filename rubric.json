@@ -1,0 +1,39 @@
+{
+  "version": "1.0",
+  "passThreshold": 80,
+  "maxRetries": 5,
+  "minTimestampMs": 1577836800000,
+  "maxTimestampMs": 4102444800000,
+  "checks": [
+    {
+      "id": "id_present",
+      "weight": 20,
+      "mechanical": true,
+      "description": "Operation id is non-blank and trimmed."
+    },
+    {
+      "id": "entity_type_normalized",
+      "weight": 20,
+      "mechanical": true,
+      "description": "entityType is non-blank, trimmed, and lowercase."
+    },
+    {
+      "id": "timestamp_in_range",
+      "weight": 20,
+      "mechanical": true,
+      "description": "clientTimestamp is within [minTimestampMs, maxTimestampMs]."
+    },
+    {
+      "id": "retry_in_range",
+      "weight": 20,
+      "mechanical": true,
+      "description": "retryCount is within [0, maxRetries]."
+    },
+    {
+      "id": "entity_id_and_payload",
+      "weight": 20,
+      "mechanical": false,
+      "description": "entityId is non-blank and CREATE/UPDATE carries a non-empty payload (requires human input, never fabricated)."
+    }
+  ]
+}
