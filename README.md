@@ -68,3 +68,18 @@ val report = telemetry.flushBatch()
 ./gradlew test --tests "io.github.itsoumyad.sync.PlatformFeatureTelemetryTest"
 ```
 - **Limits:** Evaluates rules and buffers events in memory (`maxQueueCapacity`) rather than persisting to SQLite/Room or wiring live native Crashlytics/Firebase SDK transport adapters.
+
+## Verify-and-Repair Loop (`SyncVerifyRepair` & `rubric.json`)
+
+Scores queued `SyncOperation` items from `0` to `100` against `rubric.json`, repairs only mechanical faults (blank/untrimmed `id`, `entityType` casing/whitespace, out-of-range `clientTimestamp` and `retryCount`) in at most 3 rounds with a JSONL ledger, and leaves non-mechanical faults (`entityId`, empty `CREATE`/`UPDATE` payload) untouched for human review.
+
+| Check ID | Weight | Mechanical | Rule |
+|---|---:|:---:|---|
+| `id_present` | 20 | Yes | Non-blank trimmed `id` |
+| `entity_type_normalized` | 20 | Yes | Non-blank trimmed lowercase `entityType` |
+| `timestamp_in_range` | 20 | Yes | `clientTimestamp` within `[minTimestampMs, maxTimestampMs]` |
+| `retry_in_range` | 20 | Yes | `retryCount` within `[0, maxRetries]` |
+| `entity_id_and_payload` | 20 | No | Non-blank `entityId` and non-empty payload for `CREATE`/`UPDATE` |
+
+- **Before / after (`./gradlew test --tests "io.github.itsoumyad.sync.SyncVerifyRepairTest"`):** broken mechanical fixture scores **`20 / 100`** (`passed: false`) -> repaired in 1 round to **`100 / 100`** (`passed: true`); missing `entityId`/payload is left untouched and surfaced in `humanIssues`.
+- **Limits:** JSON parsing targets the flat `rubric.json` schema with zero external dependencies; payload schema semantics are not inferred or fabricated.
